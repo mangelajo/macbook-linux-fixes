@@ -1,0 +1,43 @@
+#!/bin/sh
+# Suspend fixes for 2013-2015 MacBook Pros on Linux, run by systemd-sleep
+# with $1 = pre (before sleep) or post (after waking).
+#
+# - Broadcom BCM43602 WiFi (brcmfmac): the firmware hangs after resume, which
+#   kills WiFi and makes every later suspend fail. Unload it before sleep.
+# - Bluetooth (btusb): a setup command times out on resume (~2.5 s stall).
+# - CPU cores: bringing cores 1-N back inside the resume path takes ~3 s per
+#   core on these Macs (20+ s), but ~70 ms each on a running system. Take them
+#   offline before sleep and bring them back after.
+#
+# Only what was active before sleep is restored afterwards.
+STATE=/run/macbook-sleep-fixes
+# Only act on Apple hardware: these are Mac-specific workarounds.
+case "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" in
+  Apple*) ;;
+  *) exit 0 ;;
+esac
+case "$1" in
+  pre)
+    mkdir -p "$STATE"; : > "$STATE/modules"; : > "$STATE/cpus"
+    for m in brcmfmac btusb; do
+      if [ -d "/sys/module/$m" ]; then
+        echo "$m" >> "$STATE/modules"
+        [ "$m" = brcmfmac ] && modprobe -r brcmfmac_wcc 2>/dev/null
+        modprobe -r "$m"
+      fi
+    done
+    for c in /sys/devices/system/cpu/cpu[0-9]*; do
+      [ "${c##*/}" = cpu0 ] && continue
+      if [ -w "$c/online" ] && [ "$(cat "$c/online")" = 1 ]; then
+        echo "$c" >> "$STATE/cpus"
+        echo 0 > "$c/online"
+      fi
+    done
+    ;;
+  post)
+    [ -f "$STATE/cpus" ] && while read -r c; do echo 1 > "$c/online"; done < "$STATE/cpus"
+    [ -f "$STATE/modules" ] && while read -r m; do modprobe "$m"; done < "$STATE/modules"
+    rm -rf "$STATE"
+    ;;
+esac
+exit 0

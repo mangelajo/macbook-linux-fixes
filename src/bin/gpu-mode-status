@@ -1,0 +1,22 @@
+#!/bin/bash
+# Prints the GPU state of a dual-GPU MacBook Pro as key=value lines (no root needed).
+igpu=/sys/bus/pci/devices/0000:00:02.0
+dgpu=/sys/bus/pci/devices/0000:01:00.0
+if [ "$(cat $igpu/boot_vga 2>/dev/null)" = 1 ]; then echo active=intel; else echo active=discrete; fi
+case "$(cat $dgpu/vendor 2>/dev/null)" in
+  0x1002) echo dgpu_vendor=AMD ;;
+  0x10de) echo dgpu_vendor=NVIDIA ;;
+  *) echo dgpu_vendor=Discrete ;;
+esac
+# power_state can say D0 after resume even when vga_switcheroo has cut the
+# power, so ask the hardware: a powered-off device reads back all ones.
+if [ "$(od -An -tx2 -N2 $dgpu/config 2>/dev/null | tr -d ' ')" = ffff ]; then
+  echo dgpu=off
+else
+  case "$(cat $dgpu/power_state 2>/dev/null)" in
+    D0) echo dgpu=on ;;
+    D3*) echo dgpu=off ;;
+    *) echo dgpu=unknown ;;
+  esac
+fi
+echo "next=$(cat /var/lib/gpu-mode/next-boot 2>/dev/null || echo unknown)"

@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Miguel Ángel Ajo",
+                "Website": "https://ajo.es"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Choose the Intel or discrete GPU on a dual-GPU MacBook Pro",
+        "EnabledByDefault": true,
+        "Icon": "battery-profile-powersave-symbolic",
+        "Id": "es.ajo.gpumode",
+        "License": "MIT",
+        "Name": "GPU Mode",
+        "Version": "1.0",
+        "Website": "https://ajo.es"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

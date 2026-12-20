@@ -1,0 +1,11 @@
+#!/bin/bash
+# Root helper for the GPU Mode widget. Run through pkexec.
+set -euo pipefail
+S=/sys/kernel/debug/vgaswitcheroo/switch
+STATE=/var/lib/gpu-mode
+mkdir -p "$STATE"
+case "${1:-}" in
+  next-intel)    @BINDIR@/gpu-switch --integrated; echo intel    > "$STATE/next-boot" ;;
+  next-discrete) @BINDIR@/gpu-switch --dedicated;  echo discrete > "$STATE/next-boot" ;;
+  *) echo "usage: $0 next-intel|next-discrete" >&2; exit 64 ;;
+esac

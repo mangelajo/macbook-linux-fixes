@@ -1,0 +1,30 @@
+# https://packit.dev/docs/configuration
+specfile_path: packaging/macbook-linux-fixes.spec
+upstream_package_name: macbook-linux-fixes
+downstream_package_name: macbook-linux-fixes
+upstream_tag_template: v{version}
+
+actions:
+  create-archive:
+    - bash -c "git archive --format=tar.gz --prefix=macbook-linux-fixes-${PACKIT_PROJECT_VERSION}/ -o packaging/macbook-linux-fixes-${PACKIT_PROJECT_VERSION}.tar.gz HEAD"
+    - bash -c "echo packaging/macbook-linux-fixes-${PACKIT_PROJECT_VERSION}.tar.gz"
+
+jobs:
+  # Test builds for pull requests, in Packit's own COPR namespace.
+  - job: copr_build
+    trigger: pull_request
+    targets: [fedora-all]
+
+  # Pushes to main and GitHub releases go to the public COPR project.
+  - job: copr_build
+    trigger: commit
+    branch: main
+    owner: mangelajo
+    project: macbook-linux-fixes
+    targets: [fedora-all]
+
+  - job: copr_build
+    trigger: release
+    owner: mangelajo
+    project: macbook-linux-fixes
+    targets: [fedora-all]
