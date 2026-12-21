@@ -72,6 +72,13 @@ hold Cmd+Option+P+R at power-on to reset the NVRAM: that clears
 `gpu-power-prefs` and the Mac boots on the discrete GPU again. Then hold Option
 at power-on to pick your Linux disk.
 
+If the screen goes dead later in the boot (after the LUKS prompt), boot once
+without the service that powers off the discrete GPU: at the GRUB menu press
+`e`, add `systemd.mask=dgpu-off.service` to the end of the `linux` line and
+press Ctrl+X. Then please open an issue with the output of
+`journalctl -k -b -1`. Versions before 1.1.1 could do this: they powered the
+card off while its driver was still loading.
+
 ## Known limitations
 
 - Switching GPUs always needs a reboot; the firmware reads the setting at power-on.

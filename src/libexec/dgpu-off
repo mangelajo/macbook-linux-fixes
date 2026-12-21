@@ -1,0 +1,37 @@
+#!/bin/sh
+# Power off the discrete GPU through vga_switcheroo when the integrated GPU
+# drives the screen. Run at boot by dgpu-off.service.
+#
+# The discrete GPU's driver registers with vga_switcheroo early in its probe,
+# before its display (KMS) side is set up. Writing OFF in that window breaks
+# the driver's state and can leave the screen dead, so wait until the driver
+# has registered its DRM card device, which happens at the end of the probe.
+case "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" in
+  Apple*) ;;
+  *) exit 0 ;;
+esac
+s=/sys/kernel/debug/vgaswitcheroo/switch
+ready=0
+i=0
+while [ "$i" -lt 60 ]; do
+  addr=$(sed -n 's/^[0-9]*:DIS:.:[A-Za-z]*://p' "$s" 2>/dev/null | head -n1)
+  if [ -n "$addr" ] && ls -d "/sys/bus/pci/devices/$addr/drm/card"* >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  i=$((i + 1))
+  sleep 1
+done
+if [ "$ready" != 1 ]; then
+  echo "dgpu-off: discrete GPU driver not ready, leaving it powered" >&2
+  exit 0
+fi
+# Let the driver finish its post-registration setup (fbdev, hotplug polling).
+command -v udevadm >/dev/null 2>&1 && udevadm settle --timeout=10
+sleep 3
+if grep -q 'IGD:+' "$s"; then
+  echo OFF > "$s"
+else
+  echo "dgpu-off: integrated GPU is not driving the screen, nothing to do"
+fi
+cat "$s"

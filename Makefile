@@ -1,6 +1,6 @@
 # Install rules shared by the RPM spec and install.sh.
 NAME        = macbook-linux-fixes
-VERSION     = 1.1.0
+VERSION     = 1.1.1
 PREFIX     ?= /usr
 BINDIR     ?= $(PREFIX)/bin
 LIBEXECDIR ?= $(PREFIX)/libexec/$(NAME)
@@ -26,9 +26,11 @@ install-core:
 	install -d $(DESTDIR)$(LIBEXECDIR) $(DESTDIR)$(POLKITDIR) $(DESTDIR)$(UNITDIR) $(DESTDIR)$(SLEEPDIR) $(DESTDIR)$(STATEDIR)
 	$(SUBST) src/libexec/gpu-mode-helper > $(DESTDIR)$(LIBEXECDIR)/gpu-mode-helper
 	chmod 0755 $(DESTDIR)$(LIBEXECDIR)/gpu-mode-helper
+	install -m 0755 src/libexec/dgpu-off $(DESTDIR)$(LIBEXECDIR)/dgpu-off
 	$(SUBST) src/polkit/es.ajo.gpu-mode.policy > $(DESTDIR)$(POLKITDIR)/es.ajo.gpu-mode.policy
 	chmod 0644 $(DESTDIR)$(POLKITDIR)/es.ajo.gpu-mode.policy
-	install -m 0644 src/systemd/dgpu-off.service $(DESTDIR)$(UNITDIR)/dgpu-off.service
+	$(SUBST) src/systemd/dgpu-off.service > $(DESTDIR)$(UNITDIR)/dgpu-off.service
+	chmod 0644 $(DESTDIR)$(UNITDIR)/dgpu-off.service
 	install -m 0755 src/system-sleep/macbook-sleep-fixes $(DESTDIR)$(SLEEPDIR)/macbook-sleep-fixes
 
 install-plasma:

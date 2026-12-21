@@ -1,5 +1,5 @@
 Name:           macbook-linux-fixes
-Version:        1.1.0
+Version:        1.1.1
 Release:        1%{?snapinfo}%{?dist}
 Summary:        GPU switching and suspend fixes for 2013-2015 MacBook Pros
 
@@ -83,5 +83,9 @@ fi
 %{_datadir}/plasma/plasmoids/es.ajo.gpumode/
 
 %changelog
+* Mon Dec 21 2026 Miguel Angel Ajo Pelayo <1176434+mangelajo@users.noreply.github.com> - 1.1.1-1
+- dgpu-off: wait for the discrete GPU driver to finish probing before powering
+  the card off; doing it mid-probe could leave the screen dead at boot
+
 * Sun Dec 20 2026 Miguel Angel Ajo Pelayo <1176434+mangelajo@users.noreply.github.com> - 1.1.0-1
 - First package: gpu-switch, dgpu-off.service, sleep hook, Plasma widget
